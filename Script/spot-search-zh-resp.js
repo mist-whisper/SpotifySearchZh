@@ -1,4 +1,4 @@
-const BUILD_RESP_002 = "20261224-03"; console.log("[SpotifySearchZh] BUILD_RESP_002");
+const BUILD_RESP = "004"; console.log("[SpotifySearchZh] BUILD_RESP " + BUILD_RESP);
 // SpotifySearchZh 响应汉化脚本
 // 代码结构：词典数据区（勿格式化）/ 文法层 / 上下文判定 / Protobuf 处理 / 主流程
 // 维护规矩：改脚本同步 bump 插件日期；改词典先跑 tests/regression-test.js 重复键审计
