@@ -1,4 +1,4 @@
-const BUILD_RESP = "004"; console.log("[SpotifySearchZh] BUILD_RESP " + BUILD_RESP);
+const BUILD_RESP = "005"; console.log("[SpotifySearchZh] BUILD_RESP " + BUILD_RESP);
 // SpotifySearchZh 响应汉化脚本
 // 代码结构：词典数据区（勿格式化）/ 文法层 / 上下文判定 / Protobuf 处理 / 主流程
 // 维护规矩：改脚本同步 bump 插件日期；改词典先跑 tests/regression-test.js 重复键审计
@@ -828,23 +828,23 @@ function localizeWorks(text) {
 
 // 别名层：按作品号识别名曲别名，无作曲家上下文不乱加
 const ALIASES = [
-  { opus: "Op. 95", genre: "交响曲", alias: "自新世界" },
-  { opus: "Op. 73", genre: "钢琴协奏曲", alias: "皇帝" },
-  { opus: "Op. 55", genre: "交响曲", alias: "英雄" },
-  { opus: "Op. 68", genre: "交响曲", alias: "田园" },
-  { opus: "Op. 125", genre: "交响曲", alias: "合唱" },
-  { opus: "Op. 67", genre: "交响曲", alias: "命运" },
-  { opus: "Op. 93", genre: "交响曲", alias: "节奏" },
-  { opus: "Op. 27", genre: "奏鸣曲", alias: "月光" },
-  { opus: "Op. 13", genre: "奏鸣曲", alias: "悲怆" },
-  { opus: "Op. 57", genre: "奏鸣曲", alias: "热情" },
-  { opus: "Op. 47", genre: "奏鸣曲", alias: "克鲁采" },
-  { opus: "Op. 74", genre: "四重奏", alias: "竖琴" },
-  { opus: "Op. 59", genre: "四重奏", alias: "拉祖莫夫斯基" },
-  { opus: "Op. 36", genre: "交响曲", alias: "冬日之梦" },
-  { opus: "Op. 74", genre: "交响曲", alias: "悲怆" },
+  { opus: "Op. 95", genre: "交响曲", alias: "自新世界", composer: "Dvořák" },
+  { opus: "Op. 73", genre: "钢琴协奏曲", alias: "皇帝", composer: "Beethoven" },
+  { opus: "Op. 55", genre: "交响曲", alias: "英雄", composer: "Beethoven" },
+  { opus: "Op. 68", genre: "交响曲", alias: "田园", composer: "Beethoven" },
+  { opus: "Op. 125", genre: "交响曲", alias: "合唱", composer: "Beethoven" },
+  { opus: "Op. 67", genre: "交响曲", alias: "命运", composer: "Beethoven" },
+  { opus: "Op. 93", genre: "交响曲", alias: "节奏", composer: "Beethoven" },
+  { opus: "Op. 27", genre: "奏鸣曲", alias: "月光", composer: "Beethoven" },
+  { opus: "Op. 13", genre: "奏鸣曲", alias: "悲怆", composer: "Beethoven" },
+  { opus: "Op. 57", genre: "奏鸣曲", alias: "热情", composer: "Beethoven" },
+  { opus: "Op. 47", genre: "奏鸣曲", alias: "克鲁采", composer: "Beethoven" },
+  { opus: "Op. 74", genre: "四重奏", alias: "竖琴", composer: "Beethoven" },
+  { opus: "Op. 59", genre: "四重奏", alias: "拉祖莫夫斯基", composer: "Beethoven" },
+  { opus: "Op. 36", genre: "交响曲", alias: "冬日之梦", composer: "Tchaikovsky" },
+  { opus: "Op. 74", genre: "交响曲", alias: "悲怆", composer: "Beethoven" },
   { opus: "Op. 64", genre: "小提琴协奏曲", alias: "" },
-  { opus: "Op. 35", genre: "小提琴协奏曲", alias: "" },
+  { opus: "Op. 35", genre: "小提琴协奏曲", alias: "", composer: "Tchaikovsky" },
   { opus: "Op. 77", genre: "小提琴协奏曲", alias: "" },
   { opus: "Op. 83", genre: "钢琴协奏曲", alias: "" },
   { opus: "Op. 15", genre: "钢琴协奏曲", alias: "" },
@@ -853,17 +853,17 @@ const ALIASES = [
   { opus: "Op. 18", genre: "钢琴协奏曲", alias: "" },
   { opus: "Op. 30", genre: "钢琴协奏曲", alias: "" },
   { opus: "Op. 23", genre: "钢琴协奏曲", alias: "" },
-  { opus: "Op. 35", genre: "交响曲", alias: "波兰" },
+  { opus: "Op. 35", genre: "交响曲", alias: "波兰", composer: "Tchaikovsky" },
   { opus: "Op. 88", genre: "交响曲", alias: "" },
-  { opus: "Op. 60", genre: "交响曲", alias: "列宁格勒" },
-  { opus: "Op. 47", genre: "交响曲", alias: "" },
-  { opus: "Op. 93", genre: "钢琴协奏曲", alias: "" },
-  { opus: "Op. 114", genre: "歌剧", alias: "水仙女" },
+  { opus: "Op. 60", genre: "交响曲", alias: "列宁格勒", composer: "Shostakovich" },
+  { opus: "Op. 47", genre: "交响曲", alias: "", composer: "Beethoven" },
+  { opus: "Op. 93", genre: "钢琴协奏曲", alias: "", composer: "Beethoven" },
+  { opus: "Op. 114", genre: "歌剧", alias: "水仙女", composer: "Dvořák" },
 ];
 function addAlias(text) {
   for (const a of ALIASES) {
     if (!a.alias) continue;
-    if (text.includes(a.opus) && text.includes(a.genre) && !text.includes(a.alias))
+    if (text.includes(a.opus) && text.includes(a.genre) && !text.includes(a.alias) && (!a.composer || !CTX_COMPOSER || CTX_COMPOSER[0] === a.composer))
       return text.replace(a.genre, a.genre + "「" + a.alias + "」");
   }
   return text;
@@ -918,7 +918,7 @@ function localizeZhTitle(text) {
   let title = ((key || "").replace(/\s+/g, "")) + "第" + numZh(+num) + (ins || "") + genre;
   let alias = "";
   if (opus) for (const a of ALIASES) {
-    if (a.alias && opus.replace(/\s+/g, " ").includes(a.opus) && a.genre === (ins || "") + genre) { alias = a.alias; break; }
+    if (a.alias && opus.replace(/\s+/g, " ").includes(a.opus) && a.genre === (ins || "") + genre && (!a.composer || !CTX_COMPOSER || CTX_COMPOSER[0] === a.composer)) { alias = a.alias; break; }
   }
   if (alias) title += "：" + alias;
   else if (opus) title += ", " + opus;
@@ -979,7 +979,7 @@ function localizeGrammar(text) {
   const opusStr = catalogs.map(c => c.full).join(", ");
   let alias = "";
   for (const a of ALIASES) {
-    if (a.alias && opusStr.includes(a.opus) && (instrument + genre).includes(a.genre.replace(/^(钢琴|小提琴)/, "")) || (a.alias && opusStr.includes(a.opus) && a.genre === instrument + genre)) { alias = a.alias; break; }
+    if (a.alias && opusStr.includes(a.opus) && (instrument + genre).endsWith(a.genre) && (!a.composer || !CTX_COMPOSER || CTX_COMPOSER[0] === a.composer)) { alias = a.alias; break; }
   }
   if (!alias && quotedAlias) {
     const qaZh = { "American": "美国", "Eroica": "英雄", "Pathétique": "悲怆", "Kreutzer": "克鲁采", "Moonlight": "月光", "Appassionata": "热情", "Pastoral": "田园", "Choral": "合唱", "Surprise": "惊愕", "Farewell": "告别", "Clock": "时钟", "Military": "军队", "London": "伦敦", "Paris": "巴黎", "Prague": "布拉格" }[quotedAlias];
@@ -1039,7 +1039,7 @@ function localizeText(text) {
   // 英文名+中文名混排标准化：Jolin 蔡依林 -> 蔡依林（整段恰为英文词组加中文名时）
   const mixed = out.match(/^([A-Za-z][A-Za-z.'-]{2,})\s?([\u4e00-\u9fff]{2,6})$/) || out.match(/^[\u4e00-\u9fff]{2,6}\s?[A-Za-z][A-Za-z.'-]{2,}$/);
   if (mixed) out = mixed[2] || mixed[1];
-  return toSimplified(out.replace(/([\u4e00-\u9fff])\s+and\s+([\u4e00-\u9fff])/g, "$1、$2").replace(/([\u4e00-\u9fff])和([\u4e00-\u9fff]{2,4})$/g, "$1、$2"));
+  out = out.replace(/\bSymphony No\. ?(\d+)/g, "第$1交响曲").replace(/\bSymphony (\d+)/g, "第$1交响曲"); return toSimplified(out.replace(/([\u4e00-\u9fff])\s+and\s+([\u4e00-\u9fff])/g, "$1、$2").replace(/([\u4e00-\u9fff])和([\u4e00-\u9fff]{2,4})$/g, "$1、$2"));
 }
 
 function readVarint(buf, pos) {
