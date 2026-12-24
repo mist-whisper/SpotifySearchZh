@@ -1085,7 +1085,7 @@ function localizeText(text) {
   out = out.replace(/\bNos?\.\s*(\d+)/g, "第$1号");
   out = localizeBig(out);
   // 英文名+中文名混排标准化：Jolin 蔡依林 -> 蔡依林（整段恰为英文词组加中文名时）
-  const mixed = out.match(/^([A-Za-z][A-Za-z.'-]*)\s?([\u4e00-\u9fff]{2,6})$/) || out.match(/^([\u4e00-\u9fff]{2,6})\s?[A-Za-z][A-Za-z.'-]*$/);
+  const mixed = out.match(/^([A-Za-z][A-Za-z.'-]{2,})\s?([\u4e00-\u9fff]{2,6})$/) || out.match(/^[\u4e00-\u9fff]{2,6}\s?[A-Za-z][A-Za-z.'-]{2,}$/);
   if (mixed) out = mixed[2] || mixed[1];
   return toSimplified(out);
 }
