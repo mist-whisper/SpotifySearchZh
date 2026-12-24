@@ -1001,6 +1001,9 @@ function localizeText(text) {
     else if (/^[A-Z][A-Za-zÀ-ÿ'’ -]{4,60}$/.test(text) && !(text in loadRevCache()) && !Object.keys(GENRES).some(g => text.includes(g)))
       unknownWorks.add(text);
   }
+  let userDict = {};
+  try { userDict = JSON.parse($persistentStore.read("spot-search-zh-user-dict") || "{}"); } catch (e) {}
+  if (userDict[text]) return userDict[text];
   const cachedWork = loadRevCache()[text];
   if (cachedWork) return cachedWork;
   // 长英文散文（艺人简介）整段豁免，只做繁转简，避免个别词被替换
@@ -1068,9 +1071,12 @@ let replaced = 0;
 const CONFIG = { maxProtoDepth: 12, maxFields: 20000, maxContextScan: 65536, maxUnknownQueries: 4, debug: false };
 function logError(scope, e) { if (CONFIG.debug) console.log("[SpotifySearchZh] " + scope + ": " + e); }
 function tryDecodeText(payload) {
+  if (payload.length < 3) return null;
   try {
     const t = decoder.decode(payload);
-    if (t && [...t].every(ch => ch >= " " || ch === "\n" || ch === "\t")) return t;
+    if (!t || ![...t].every(ch => ch >= " " || ch === "\n" || ch === "\t")) return null;
+    if (!/[ \u4e00-\u9fff]/.test(t) && !/^[A-Z][A-Za-zÀ-ÿ'’.-]+$/.test(t)) return null;
+    return t;
   } catch (e) { logError("decode", e); }
   return null;
 }
@@ -1138,7 +1144,7 @@ try {
     const text = decoder.decode(bytes);
     // 逐个字符串值替换，避免整段文本的防重复规则跨字段误判
     const walk = (v) => {
-      if (typeof v === "string") return localizeText(v);
+      if (typeof v === "string") return isProtectedText(v) ? v : localizeText(v);
       if (Array.isArray(v)) return v.map(walk);
       if (v && typeof v === "object") { for (const k of Object.keys(v)) v[k] = walk(v[k]); }
       return v;
