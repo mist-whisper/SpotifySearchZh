@@ -719,6 +719,13 @@ function loadRevCache() {
   return revCache;
 }
 const unknownNames = new Set();
+const unknownWorks = new Set();
+let CTX_COMPOSER = null;
+const COMPOSER_SURNAMES = [["Dvořák","德沃夏克"],["Beethoven","贝多芬"],["Mozart","莫扎特"],["Bach","巴赫"],["Brahms","勃拉姆斯"],["Chopin","肖邦"],["Ravel","拉威尔"],["Debussy","德彪西"],["Tchaikovsky","柴可夫斯基"],["Rachmaninoff","拉赫玛尼诺夫"],["Rachmaninov","拉赫玛尼诺夫"],["Schubert","舒伯特"],["Schumann","舒曼"],["Mendelssohn","门德尔松"],["Liszt","李斯特"],["Wagner","瓦格纳"],["Verdi","威尔第"],["Puccini","普契尼"],["Mahler","马勒"],["Sibelius","西贝柳斯"],["Grieg","格里格"],["Handel","亨德尔"],["Vivaldi","维瓦尔第"],["Haydn","海顿"],["Strauss","施特劳斯"],["Prokofiev","普罗科菲耶夫"],["Shostakovich","肖斯塔科维奇"],["Stravinsky","斯特拉文斯基"],["Mussorgsky","穆索尔斯基"],["Field","菲尔德"]];
+function detectContext(rawText) {
+  const counts = COMPOSER_SURNAMES.map(([en, zh]) => [en, zh, rawText.split(en).length - 1]).filter(c => c[2] >= 3).sort((a,b)=>b[2]-a[2]);
+  CTX_COMPOSER = counts.length && (counts.length === 1 || counts[0][2] >= counts[1][2] * 3) ? counts[0] : null;
+}
 function localizeBig(text) {
   // 抽取首字母大写的词组，逐个查大词典/缓存（不用巨型正则）
   return text.replace(/[A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’.-]+(?: [A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’.-]+){0,3}/g, (phrase) => {
@@ -744,7 +751,7 @@ function fetchRevNames(names, done) {
     $httpClient.get({ url, timeout: 3 }, (err, resp, data) => {
       try {
         const hits = JSON.parse(data).search || [];
-        const hit = hits.find(h => h.label === name && /music|composer|singer|band|orchestra|pianist|violinist|conductor|rapper|guitarist/i.test(h.description || ""));
+        const hit = hits.find(h => h.label === name && /music|composer|singer|band|orchestra|pianist|violinist|conductor|rapper|guitarist|composition|work|opera|ballet|song/i.test(h.description || ""));
         if (!hit) { loadRevCache()[name] = ""; }
         else {
           const u2 = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels&languages=zh-hans|zh-cn|zh&ids=" + hit.id;
@@ -1067,6 +1074,14 @@ function localizeGrammar(text) {
 }
 
 function localizeText(text) {
+  if (CTX_COMPOSER) {
+    const pm = text.match(/^([^:：]{2,40})[:：]\s*(.+)$/);
+    if (pm && (pm[1].includes(CTX_COMPOSER[0]) || pm[1].includes(CTX_COMPOSER[1]))) text = pm[2];
+    else if (/^[A-Z][A-Za-zÀ-ÿ'’ -]{4,60}$/.test(text) && !(text in loadRevCache()) && !Object.keys(GENRES).some(g => text.includes(g)))
+      unknownWorks.add(text);
+  }
+  const cachedWork = loadRevCache()[text];
+  if (cachedWork) return cachedWork;
   // 长英文散文（艺人简介）整段豁免，只做繁转简，避免个别词被替换
   if (text.length > 200 && (text.match(/[A-Za-z]/g) || []).length / text.length > 0.6)
     return toSimplified(text);
@@ -1175,6 +1190,7 @@ try {
   const body = $response.body;
   const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
   replaced = 0;
+  detectContext(decoder.decode(bytes));
   let result = {};
   // GraphQL (pathfinder) 等 JSON 响应：整段文本替换，词典边界保护 ID 与链接
   if (bytes[0] === 0x7b) {
@@ -1194,8 +1210,9 @@ try {
   }
   console.log(`Spotify汉化: ${replaced} 处，未知人名 ${unknownNames.size} 个`);
   // 未知人名在线反查进缓存（最多 2 个），本次响应先按现有词典返回
-  if (unknownNames.size && typeof $httpClient !== "undefined") {
-    fetchRevNames([...unknownNames], () => $done(result));
+  const queue = [...unknownNames, ...[...unknownWorks].slice(0, 2)];
+  if (queue.length && typeof $httpClient !== "undefined") {
+    fetchRevNames(queue, () => $done(result));
   } else $done(result);
 } catch (e) {
   console.log(`Spotify汉化: 放行原响应 (${e})`);
