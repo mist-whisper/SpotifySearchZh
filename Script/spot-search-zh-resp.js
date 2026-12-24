@@ -931,9 +931,30 @@ function addAlias(text) {
 // 曲名文法层：古典标题模板解析重排，匹配失败返回 null 交逐词替换
 const INSTRUMENTS = { "Violin": "小提琴", "Viola": "中提琴", "Cello": "大提琴", "Piano": "钢琴",
   "Flute": "长笛", "Oboe": "双簧管", "Clarinet": "单簧管", "Bassoon": "巴松", "Horn": "圆号",
-  "Trumpet": "小号", "Harp": "竖琴", "Guitar": "吉他", "Organ": "管风琴", "Voice": "声乐" };
-const GENRES = { "Concerto": "协奏曲", "Symphony": "交响曲", "Sonata": "奏鸣曲",
-  "String Quartet": "弦乐四重奏", "Piano Trio": "钢琴三重奏", "Quartet": "四重奏", "Quintet": "五重奏", "Serenade": "小夜曲", "Suite": "组曲", "Overture": "序曲", "Sinfonia Concertante": "协奏交响曲", "Rondo": "回旋曲", "Adagio": "柔板" };
+  "Trumpet": "小号", "Harp": "竖琴", "Guitar": "吉他", "Organ": "管风琴", "Voice": "声乐",
+  "Double Bass": "低音提琴", "Trombone": "长号", "Tuba": "大号", "Percussion": "打击乐",
+  "Harpsichord": "羽管键琴", "Mandolin": "曼陀林", "Saxophone": "萨克斯", "Recorder": "竖笛",
+  "English Horn": "英国管", "Cor Anglais": "英国管", "Piccolo": "短笛", "Timpani": "定音鼓" };
+const GENRES = { "Sinfonia Concertante": "协奏交响曲", "String Quartet": "弦乐四重奏",
+  "Piano Quartet": "钢琴四重奏", "Piano Quintet": "钢琴五重奏", "Piano Trio": "钢琴三重奏",
+  "String Trio": "弦乐三重奏", "Wind Quintet": "木管五重奏", "Concerto Grosso": "大协奏曲",
+  "Concerto": "协奏曲", "Symphony": "交响曲", "Sinfonia": "交响曲", "Sonata": "奏鸣曲",
+  "Sonatina": "小奏鸣曲", "Quartet": "四重奏", "Quintet": "五重奏", "Sextet": "六重奏",
+  "Septet": "七重奏", "Octet": "八重奏", "Trio": "三重奏", "Duo": "二重奏",
+  "Serenade": "小夜曲", "Suite": "组曲", "Overture": "序曲", "Rondo": "回旋曲",
+  "Adagio": "柔板", "Prelude": "前奏曲", "Prélude": "前奏曲", "Fugue": "赋格",
+  "Toccata": "托卡塔", "Fantasia": "幻想曲", "Fantasy": "幻想曲", "Ballade": "叙事曲",
+  "Scherzo": "谐谑曲", "Nocturne": "夜曲", "Etude": "练习曲", "Étude": "练习曲",
+  "Waltz": "圆舞曲", "Mazurka": "玛祖卡", "Polonaise": "波罗乃兹", "Rhapsody": "狂想曲",
+  "Variations": "变奏曲", "Divertimento": "嬉游曲", "Cassation": "嬉游曲",
+  "Bagatelle": "小品", "Impromptu": "即兴曲", "Capriccio": "随想曲", "Intermezzo": "间奏曲",
+  "Romance": "浪漫曲", "Elegy": "挽歌", "Aria": "咏叹调", "Chorus": "合唱",
+  "Mass": "弥撒", "Requiem": "安魂曲", "Cantata": "康塔塔", "Oratorio": "清唱剧",
+  "Opera": "歌剧", "Ballet": "芭蕾", "Symphonic Poem": "交响诗", "Tone Poem": "交响诗",
+  "March": "进行曲", "Dance": "舞曲", "Minuet": "小步舞曲", "Gavotte": "加沃特",
+  "Sarabande": "萨拉班德", "Allemande": "阿勒曼德", "Courante": "库朗特", "Gigue": "吉格",
+  "Chaconne": "恰空", "Passacaglia": "帕萨卡利亚", "Barcarolle": "船歌", "Berceuse": "摇篮曲",
+  "Humoresque": "幽默曲", "Vocalise": "练声曲", "Lullaby": "摇篮曲" };
 function parseKey(s) {
   const m = s.match(/^([A-G])(?:-(flat|sharp))? (Major|Minor)$/i);
   if (!m) return null;
@@ -967,6 +988,7 @@ const CATALOG_COMPOSER = { "K.": "莫扎特", "KV": "莫扎特", "RV": "维瓦�
   "Hob.": "海顿", "D.": "舒伯特", "B.": "德沃夏克", "WoO": "贝多芬", "Sz.": "巴托克",
   "S.": "李斯特", "HWV": "亨德尔", "TWV": "泰勒曼", "Z.": "珀塞尔" };
 function localizeGrammar(text) {
+  text = text.replace(/\s*-\s*(Remastered|Remaster|Live|Mono|Stereo)(\s+\d{4})?\s*$/i, "");
   let prefix = "", body = text;
   const colon = text.match(/^([^:：]{2,40})[:：]\s*(.+)$/);
   if (colon && /[A-Za-zÀ-ÿ]/.test(colon[1]) && !/Concerto|Symphony|Sonata|Bagatelle|Op\.|No\./.test(colon[1])) {
@@ -1035,7 +1057,7 @@ function localizeText(text) {
   if (text.length > 200 && (text.match(/[A-Za-z]/g) || []).length / text.length > 0.6)
     return toSimplified(text);
   // 复合标题按 & / ; 分段逐段处理
-  if (/[&;]/.test(text) && !/^https?:/.test(text)) {
+  if (/[&;]/.test(text) && !/^https?:/.test(text) && !/for [^&]*&/.test(text)) {
     return text.split(/\s*([&;])\s*/).map(seg =>
       (seg === "&" || seg === ";") ? " " + seg + " " : localizeText(seg)).join("");
   }
