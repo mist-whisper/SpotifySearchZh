@@ -1190,7 +1190,10 @@ try {
   const body = $response.body;
   const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
   replaced = 0;
-  detectContext(decoder.decode(bytes));
+  try { detectContext(decoder.decode(bytes)); } catch (e) {
+    let raw = ""; for (let i = 0; i < bytes.length; i++) raw += String.fromCharCode(bytes[i]);
+    detectContext(raw);
+  }
   let result = {};
   // GraphQL (pathfinder) 等 JSON 响应：整段文本替换，词典边界保护 ID 与链接
   if (bytes[0] === 0x7b) {
