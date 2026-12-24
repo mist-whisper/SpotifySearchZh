@@ -877,7 +877,13 @@ const WORKS = {
   "An der schönen blauen Donau": "蓝色多瑙河", "Frühlingsstimmen": "春之声圆舞曲",
   "Pavane pour une infante défunte": "悼念公主的帕凡舞曲",
   "Une barque sur l'océan": "海上孤舟", "Gymnopédie": "裸体歌舞",
-  "Waltz of the Flowers": "花之圆舞曲", "Promenade": "漫步", "Préludes": "前奏曲集", "Preludes": "前奏曲集",
+  "Waltz of the Flowers": "花之圆舞曲", "Promenade": "漫步", "La Valse": "圆舞曲", "Pavane": "帕凡舞曲",
+  "Rapsodie espagnole": "西班牙狂想曲", "Love the Magician": "魔术师之恋",
+  "Sérénade grotesque": "怪诞小夜曲", "Menuet antique": "古风小步舞曲",
+  "Jeux d'eau": "水之嬉戏", "Sonatine": "小奏鸣曲", "Sarabande": "萨拉班德",
+  "Complete Works for Solo Piano": "钢琴独奏作品全集",
+  "The Complete Solo Piano Works": "钢琴独奏作品全集",
+  "Complete Piano Works": "钢琴作品全集", "Solo Piano": "钢琴独奏", "Préludes": "前奏曲集", "Preludes": "前奏曲集",
   "Études-Tableaux": "练习曲-音画", "Etudes-Tableaux": "练习曲-音画",
   "Moments musicaux": "音乐瞬间", "练习曲-Tableaux": "练习曲-音画", "Tableaux": "音画", "Most Popular Pieces": "最受欢迎作品", "Chen Gang": "陈钢",
 };
@@ -1068,6 +1074,10 @@ function localizeText(text) {
   if (/[&;]/.test(text) && !/^https?:/.test(text) && !/for [^&]*&/.test(text)) {
     return text.split(/\s*([&;])\s*/).map(seg =>
       (seg === "&" || seg === ";") ? " " + seg + " " : localizeText(seg)).join("");
+  }
+  if ((text.match(/[A-Za-z]+/g) || []).length >= 6 && !/Op\.|K\.|BWV|RV/.test(text)) {
+    const w = localizeWorks(text);
+    return toSimplified(w.replace(PATTERN, (m, pre, name) => { const zh = LOWER[name.toLowerCase()]; return zh && !Object.values(GENRES).includes(zh) ? pre + zh : m; }));
   }
   const grammar = localizeGrammar(text) || localizeZhTitle(text);
   if (grammar) text = grammar;
