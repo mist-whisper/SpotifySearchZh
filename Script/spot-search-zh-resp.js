@@ -1077,7 +1077,7 @@ function localizeText(text) {
   }
   if ((text.match(/[A-Za-z]+/g) || []).length >= 6 && !/Op\.|K\.|BWV|RV/.test(text)) {
     const w = localizeWorks(text);
-    return toSimplified(w.replace(PATTERN, (m, pre, name) => LOWER[name.toLowerCase()] ? pre + LOWER[name.toLowerCase()] : m));
+    return toSimplified(w.replace(PATTERN, (m, pre, name) => { const zh = LOWER[name.toLowerCase()]; return zh && !Object.values(GENRES).includes(zh) ? pre + zh : m; }));
   }
   const grammar = localizeGrammar(text) || localizeZhTitle(text);
   if (grammar) text = grammar;
