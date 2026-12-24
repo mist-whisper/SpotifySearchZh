@@ -20,6 +20,26 @@ const cases = [
   ["The Blue Danube", "蓝色多瑙河"],
   ["Pavane pour une infante défunte", "悼念公主的帕凡舞曲"],
   ["A Prelude to the Holiday Season", "A Prelude to the Holiday Season"],
+  ["Johannes Brahms", "勃拉姆斯"],
+  ["Ludwig van Beethoven", "贝多芬"],
+  ["Frédéric Chopin", "肖邦"],
+  ["Pictures at an Exhibition", "图画展览会"],
+  ["The Rite of Spring", "春之祭"],
+  ["Swan Lake", "天鹅湖"],
+  ["Violin Concerto No. 5 in A Major, K. 219", "A大调第五小提琴协奏曲"],
+  ["String Quartet No. 14 in D Minor, D. 810", "D小调第14弦乐四重奏"],
+  ["Piano Sonata No. 14 in C-Sharp Minor, Op. 27 No. 2", "月光"],
+  ["Symphony No. 5 in C Minor, Op. 67", "命运"],
+  ["Waltz in A Flat Major", "降A大调圆舞曲"],
+  ["https://open.spotify.com/track/abc", "https://open.spotify.com/track/abc"],
+  ["Unknownwordxyz", "Unknownwordxyz"],
+  ["Ravel: Complete Works for Solo Piano", "钢琴独奏作品全集"],
+  ["Sérénade grotesque, M. 5", "怪诞小夜曲"],
+  ["Jeux d'eau, M. 30", "水之嬉戏"],
+  ["La Valse", "圆舞曲"],
+  ["An der schönen blauen Donau, Op. 314", "蓝色多瑙河"],
+  ["Frühlingsstimmen", "春之声圆舞曲"],
+  ["Piano Sonatas", "钢琴奏鸣曲"],
   ["spotify:track:4uLU6hMCjMI75M1A2tKUQC", "spotify:track:4uLU6hMCjMI75M1A2tKUQC"],
 ];
 global.$response = { body: new TextEncoder().encode(JSON.stringify({ t: cases.map(c => c[0]) })) };
@@ -30,3 +50,4 @@ global.$done = o => {
   process.exit(fail ? 1 : 0);
 };
 eval(resp);
+// 扩充样本在 cases 数组维护，见上方
