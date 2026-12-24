@@ -873,7 +873,11 @@ const WORKS = {
   "L'incoronazione di Poppea": "波佩亚的加冕", "Dido's Lament": "狄朵的哀歌", "Songs My Mother Taught Me": "母亲教我的歌",
   "Rhapsody on a Theme of Paganini": "帕格尼尼主题狂想曲", "Lilacs": "丁香",
   "How Fair This Spot": "这里多好", "Zdes' khorosho": "这里多好", "Sunshine Over Tashkurgan": "阳光照耀着塔什库尔干",
-  "He Zhanhao": "何占豪", "Rachmaninov": "拉赫玛尼诺夫", "Préludes": "前奏曲集", "Preludes": "前奏曲集",
+  "He Zhanhao": "何占豪", "Rachmaninov": "拉赫玛尼诺夫", "The Blue Danube": "蓝色多瑙河",
+  "An der schönen blauen Donau": "蓝色多瑙河", "Frühlingsstimmen": "春之声圆舞曲",
+  "Pavane pour une infante défunte": "悼念公主的帕凡舞曲",
+  "Une barque sur l'océan": "海上孤舟", "Gymnopédie": "裸体歌舞",
+  "Waltz of the Flowers": "花之圆舞曲", "Promenade": "漫步", "Préludes": "前奏曲集", "Preludes": "前奏曲集",
   "Études-Tableaux": "练习曲-音画", "Etudes-Tableaux": "练习曲-音画",
   "Moments musicaux": "音乐瞬间", "练习曲-Tableaux": "练习曲-音画", "Tableaux": "音画", "Most Popular Pieces": "最受欢迎作品", "Chen Gang": "陈钢",
 };
@@ -956,7 +960,7 @@ const GENRES = { "Sinfonia Concertante": "协奏交响曲", "String Quartet": "�
   "Chaconne": "恰空", "Passacaglia": "帕萨卡利亚", "Barcarolle": "船歌", "Berceuse": "摇篮曲",
   "Humoresque": "幽默曲", "Vocalise": "练声曲", "Lullaby": "摇篮曲" };
 function parseKey(s) {
-  const m = s.match(/^([A-G])(?:-(flat|sharp))? (Major|Minor)$/i);
+  const m = s.match(/^([A-G])(?:[- ](flat|sharp))? (Major|Minor)$/i);
   if (!m) return null;
   const acc = m[2] ? (m[2].toLowerCase() === "flat" ? "降" : "升") : "";
   return acc + m[1].toUpperCase() + (m[3].toLowerCase() === "major" ? "大调" : "小调");
@@ -986,7 +990,7 @@ function localizeZhTitle(text) {
 
 const CATALOG_COMPOSER = { "K.": "莫扎特", "KV": "莫扎特", "RV": "维瓦尔第", "BWV": "巴赫",
   "Hob.": "海顿", "D.": "舒伯特", "B.": "德沃夏克", "WoO": "贝多芬", "Sz.": "巴托克",
-  "S.": "李斯特", "HWV": "亨德尔", "TWV": "泰勒曼", "Z.": "珀塞尔" };
+  "S.": "李斯特", "HWV": "亨德尔", "TWV": "泰勒曼", "Z.": "珀塞尔", "WWV": "瓦格纳", "L.": "德彪西", "M.": "拉威尔" };
 function localizeGrammar(text) {
   text = text.replace(/\s*-\s*(Remastered|Remaster|Live|Mono|Stereo)(\s+\d{4})?\s*$/i, "");
   let prefix = "", body = text;
@@ -1001,18 +1005,18 @@ function localizeGrammar(text) {
   const qa = body.match(/"([^"]+)"/);
   if (qa) { quotedAlias = qa[1]; body = body.replace(qa[0], ""); }
   const catalogs = [];
-  body = body.replace(/\b(Op\.|KV|K\.|RV|BWV|HWV|TWV|Hob\.|WoO|Sz\.|B\.|D\.|S\.|Z\.)\s*(\d+(?:\s*No\.\s*\d+)?)/g,
+  body = body.replace(/\b(Op\.|KV|K\.|RV|BWV|HWV|TWV|WWV|Hob\.|WoO|Sz\.|B\.|D\.|S\.|Z\.|L\.|M\.)\s*(\d+(?:\s*No\.\s*\d+)?)/g,
     (m, pre, num) => { catalogs.push({ pre, full: pre + " " + num.replace(/\s+/g, " ") }); return " "; });
   let key = "";
-  body = body.replace(/\bin ([A-G](?:-(?:flat|sharp))? (?:Major|Minor))\b/i,
+  body = body.replace(/\bin ([A-G](?:[- ](?:flat|sharp))? (?:Major|Minor))\b/i,
     (m, k) => { key = parseKey(k.replace(/-/g, "-")) || ""; return " "; });
-  if (!key) body = body.replace(/\b([A-G](?:-(?:flat|sharp))? (?:Major|Minor))\b/i,
+  if (!key) body = body.replace(/\b([A-G](?:[- ](?:flat|sharp))? (?:Major|Minor))\b/i,
     (m, k) => { key = parseKey(k) || ""; return " "; });
   let num = "";
   body = body.replace(/\bNo\.\s*(\d+)/, (m, n) => { num = n; return " "; });
   let genre = "", instrument = "";
   for (const g of Object.keys(GENRES).sort((a, b) => b.length - a.length)) {
-    if (new RegExp("\\b" + g + "\\b", "i").test(body)) { genre = GENRES[g]; body = body.replace(new RegExp("\\b" + g + "\\b", "i"), " "); break; }
+    if (new RegExp("\\b" + g + "s?\\b", "i").test(body)) { genre = GENRES[g]; body = body.replace(new RegExp("\\b" + g + "s?\\b", "i"), " "); break; }
   }
   if (/Bagatelle/i.test(body)) { genre = "小品"; body = body.replace(/Bagatelle/i, " "); }
   if (/Humoresques?/i.test(body)) { genre = "幽默曲"; body = body.replace(/Humoresques?/i, " "); }
@@ -1040,7 +1044,11 @@ function localizeGrammar(text) {
   for (const a of ALIASES) {
     if (a.alias && opusStr.includes(a.opus) && (instrument + genre).includes(a.genre.replace(/^(钢琴|小提琴)/, "")) || (a.alias && opusStr.includes(a.opus) && a.genre === instrument + genre)) { alias = a.alias; break; }
   }
-  if (!alias && quotedAlias && /[\u4e00-\u9fff]/.test(quotedAlias)) alias = quotedAlias;
+  if (!alias && quotedAlias) {
+    const qaZh = { "American": "美国", "Eroica": "英雄", "Pathétique": "悲怆", "Kreutzer": "克鲁采", "Moonlight": "月光", "Appassionata": "热情", "Pastoral": "田园", "Choral": "合唱", "Surprise": "惊愕", "Farewell": "告别", "Clock": "时钟", "Military": "军队", "London": "伦敦", "Paris": "巴黎", "Prague": "布拉格" }[quotedAlias];
+    if (qaZh) alias = qaZh;
+    else if (/[\u4e00-\u9fff]/.test(quotedAlias)) alias = quotedAlias;
+  }
   let composer = prefix;
   if (!composer) {
     for (const c of catalogs) if (CATALOG_COMPOSER[c.pre]) { composer = CATALOG_COMPOSER[c.pre]; break; }
@@ -1061,9 +1069,9 @@ function localizeText(text) {
     return text.split(/\s*([&;])\s*/).map(seg =>
       (seg === "&" || seg === ";") ? " " + seg + " " : localizeText(seg)).join("");
   }
-  text = localizeWorks(text);
   const grammar = localizeGrammar(text) || localizeZhTitle(text);
   if (grammar) text = grammar;
+  else text = localizeWorks(text);
   // 文本里已有中文名时不替换英文名，避免歌单标题重复（Jay Chou ... 周杰伦最佳精选）
   let out = text.replace(PATTERN, (m, pre, name) => {
     const zh = LOWER[name.toLowerCase()];
@@ -1077,7 +1085,7 @@ function localizeText(text) {
   out = out.replace(/\bNos?\.\s*(\d+)/g, "第$1号");
   out = localizeBig(out);
   // 英文名+中文名混排标准化：Jolin 蔡依林 -> 蔡依林（整段恰为英文词组加中文名时）
-  const mixed = out.match(/^([A-Za-z][A-Za-z.'-]*)\s?([\u4e00-\u9fff]{2,6})$/) || out.match(/^([\u4e00-\u9fff]{2,6})\s?[A-Za-z][A-Za-z.'-]*$/);
+  const mixed = out.match(/^([A-Za-z][A-Za-z.'-]{2,})\s?([\u4e00-\u9fff]{2,6})$/) || out.match(/^[\u4e00-\u9fff]{2,6}\s?[A-Za-z][A-Za-z.'-]{2,}$/);
   if (mixed) out = mixed[2] || mixed[1];
   return toSimplified(out);
 }
