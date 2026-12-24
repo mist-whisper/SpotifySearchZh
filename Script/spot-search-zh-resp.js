@@ -1,3 +1,6 @@
+// SpotifySearchZh 响应汉化脚本
+// 代码结构：词典数据区（勿格式化）/ 文法层 / 上下文判定 / Protobuf 处理 / 主流程
+// 维护规矩：改脚本同步 bump 插件日期；改词典先跑 tests/regression-test.js 重复键审计
 // Spotify 搜索结果汉化：把搜索响应 protobuf 里的英文人名/作品名/体裁词换成中文。
 // 挂 searchview（搜索）、extended-metadata（专辑/曲目元数据）、albumview、artistview 的响应。
 // 通用遍历 protobuf：文本字段做词典替换并按新长度重新编码，ID/链接类字符串不动，
