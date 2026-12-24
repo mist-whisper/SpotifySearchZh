@@ -8,7 +8,6 @@ Spotify 中文搜索与界面汉化插件（Loon / Surge）。
 
 - Loon：https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Lpx/Spotify_search_zh.lpx
 - Surge：https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Module/Spotify_search_zh.sgmodule
-- 也经 [KelvinLab](https://kelvinlab.wuyra.com) 收录
 
 与 Spotify 去广告插件无规则重叠，顺序不限。
 
@@ -24,7 +23,7 @@ Spotify 中文搜索与界面汉化插件（Loon / Surge）。
 
 覆盖搜索结果、专辑页、艺人页、主页、音乐库。繁体一律转简体，含台港译名覆盖（蕭邦→肖邦、布拉姆斯→勃拉姆斯）。乐团与指挥一并汉化：维也纳爱乐乐团、莱比锡布商大厦管弦乐团、启蒙时代管弦乐团。
 
-人名靠 34024 条大词典（Wikidata 预生成，含作曲家、演奏家、歌手、乐队）加在线反查缓存。知名度低的艺人如蔡珂宜也在内。
+人名靠 34024 条大词典（Wikidata 预生成，含作曲家、演奏家、歌手、乐队）加在线反查缓存。
 
 ### 曲名文法
 
@@ -59,8 +58,4 @@ Spotify 中文搜索与界面汉化插件（Loon / Surge）。
 
 ## 贡献
 
-提 issue 请附截图和原标题。标题格式变体是主要补全来源，见到一种补一种。
-
-## 作者
-
-wish（mist-whisper），KelvinLab 维护者。
+提 issue 请附截图和原标题。
