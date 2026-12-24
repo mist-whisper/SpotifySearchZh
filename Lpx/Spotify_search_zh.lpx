@@ -6,7 +6,7 @@
 #!loon_version=3.5.1(983)
 #!homepage=https://kelvinlab.wuyra.com
 #!icon=https://resource.wuyra.com/Icon/App_icon/120px/Spotify.png
-#!date=2026-12-24 13:27:00
+#!date=2026-12-24 13:28:00
 
 [Script]
 request if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/searchview\/v\d+\/(?:autocomplete|search)\?/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh.js") with tag="Spotify搜索汉化", timeout=10
