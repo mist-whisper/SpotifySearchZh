@@ -1075,7 +1075,7 @@ function localizeText(text) {
     return text.split(/\s*([&;])\s*/).map(seg =>
       (seg === "&" || seg === ";") ? " " + seg + " " : localizeText(seg)).join("");
   }
-  if ((text.match(/[A-Za-z]+/g) || []).length >= 7 && !/Op\.|K\.|BWV|RV/.test(text))
+  if ((text.match(/[A-Za-z]+/g) || []).length >= 6 && !/Op\.|K\.|BWV|RV/.test(text))
     return toSimplified(localizeWorks(text));
   const grammar = localizeGrammar(text) || localizeZhTitle(text);
   if (grammar) text = grammar;
