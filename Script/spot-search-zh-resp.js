@@ -873,7 +873,9 @@ const WORKS = {
   "L'incoronazione di Poppea": "波佩亚的加冕", "Dido's Lament": "狄朵的哀歌", "Songs My Mother Taught Me": "母亲教我的歌",
   "Rhapsody on a Theme of Paganini": "帕格尼尼主题狂想曲", "Lilacs": "丁香",
   "How Fair This Spot": "这里多好", "Zdes' khorosho": "这里多好", "Sunshine Over Tashkurgan": "阳光照耀着塔什库尔干",
-  "He Zhanhao": "何占豪", "Rachmaninov": "拉赫玛尼诺夫", "Chen Gang": "陈钢",
+  "He Zhanhao": "何占豪", "Rachmaninov": "拉赫玛尼诺夫", "Préludes": "前奏曲集", "Preludes": "前奏曲集",
+  "Études-Tableaux": "练习曲-音画", "Etudes-Tableaux": "练习曲-音画",
+  "Moments musicaux": "音乐瞬间", "Most Popular Pieces": "最受欢迎作品", "Chen Gang": "陈钢",
 };
 function localizeWorks(text) {
   let out = text;
@@ -943,6 +945,11 @@ function numZh(n) { return n <= 10 ? NUM_ZH[n] : String(n); }
 
 // 服务端中文标题重排：钢琴协奏曲 第2号 C小调, Op. 18 -> C小调第二钢琴协奏曲：拉二
 function localizeZhTitle(text) {
+  const pm = text.match(/^([^:：]{2,30})[:：]\s*(.+)$/);
+  if (pm && /[\u4e00-\u9fff]/.test(pm[2])) {
+    const inner = localizeZhTitle(pm[2]);
+    if (inner) return pm[1] + ": " + inner;
+  }
   const m = text.match(/^(小提琴|钢琴|大提琴|长笛|单簧管|双簧管)?(协奏曲|交响曲|奏鸣曲|小夜曲|组曲|序曲)\s*第(\d+)号\s*([A-G]\s*(?:大调|小调)|降[A-G]\s*大调|升[A-G]\s*小调)?,?\s*((?:Op\.|K\.|RV|BWV|B\.)\s*\d+)?(.*)$/);
   if (!m) return null;
   const [, ins, genre, num, key, opus, rest] = m;
@@ -1027,6 +1034,11 @@ function localizeText(text) {
   // 长英文散文（艺人简介）整段豁免，只做繁转简，避免个别词被替换
   if (text.length > 200 && (text.match(/[A-Za-z]/g) || []).length / text.length > 0.6)
     return toSimplified(text);
+  // 复合标题按 & / ; 分段逐段处理
+  if (/[&;]/.test(text) && !/^https?:/.test(text)) {
+    return text.split(/\s*([&;])\s*/).map(seg =>
+      (seg === "&" || seg === ";") ? " " + seg + " " : localizeText(seg)).join("");
+  }
   text = localizeWorks(text);
   const grammar = localizeGrammar(text) || localizeZhTitle(text);
   if (grammar) text = grammar;
