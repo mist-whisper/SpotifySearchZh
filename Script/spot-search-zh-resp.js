@@ -1062,7 +1062,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 let replaced = 0;
 
-const CONFIG = { maxProtoDepth: 12, maxFields: 20000, debug: false };
+const CONFIG = { maxProtoDepth: 12, maxFields: 20000, maxContextScan: 65536, maxUnknownQueries: 4, debug: false };
 function logError(scope, e) { if (CONFIG.debug) console.log("[SpotifySearchZh] " + scope + ": " + e); }
 function tryDecodeText(payload) {
   try {
@@ -1124,8 +1124,9 @@ try {
   const body = $response.body;
   const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
   replaced = 0; fieldCount = 0;
-  try { detectContext(decoder.decode(bytes)); } catch (e) {
-    let raw = ""; for (let i = 0; i < bytes.length; i++) raw += String.fromCharCode(bytes[i]);
+  const scanBytes = bytes.subarray(0, 65536);
+  try { detectContext(decoder.decode(scanBytes)); } catch (e) {
+    let raw = ""; for (let i = 0; i < scanBytes.length; i++) raw += String.fromCharCode(scanBytes[i]);
     detectContext(raw);
   }
   let result = {};
