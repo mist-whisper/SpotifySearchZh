@@ -660,7 +660,8 @@ function localizeBig(text) {
       if (zh && !text.includes(zh)) { replaced++; return zh + (n < words.length ? " " + words.slice(n).join(" ") : ""); }
       if (zh) return phrase;
     }
-    if (words.length >= 2 && words.length <= 3 && !(phrase in loadRevCache())) unknownNames.add(phrase);
+    const cached = loadRevCache()[phrase];
+    if (words.length >= 2 && words.length <= 3 && (cached === undefined || (cached === "" && Math.random() < 0.05))) unknownNames.add(phrase);
     return phrase;
   });
 }
@@ -675,7 +676,8 @@ function fetchRevNames(names, done) {
     $httpClient.get({ url, timeout: 3 }, (err, resp, data) => {
       try {
         const hits = JSON.parse(data).search || [];
-        const hit = hits.find(h => h.label === name && /music|composer|singer|band|orchestra|pianist|violinist|conductor|rapper|guitarist|composition|work|opera|ballet|song/i.test(h.description || ""));
+        const musicHits = hits.filter(h => /music|composer|singer|band|orchestra|pianist|violinist|conductor|composition|work|opera|ballet|song/i.test(h.description || ""));
+        const hit = musicHits.length > 2 ? null : hits.find(h => h.label === name && /music|composer|singer|band|orchestra|pianist|violinist|conductor|rapper|guitarist|composition|work|opera|ballet|song/i.test(h.description || ""));
         if (!hit) { loadRevCache()[name] = ""; }
         else {
           const u2 = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels&languages=zh-hans|zh-cn|zh&ids=" + hit.id;
