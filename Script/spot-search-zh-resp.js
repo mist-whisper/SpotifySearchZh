@@ -873,7 +873,7 @@ const WORKS = {
   "L'incoronazione di Poppea": "波佩亚的加冕", "Dido's Lament": "狄朵的哀歌", "Songs My Mother Taught Me": "母亲教我的歌",
   "Rhapsody on a Theme of Paganini": "帕格尼尼主题狂想曲", "Lilacs": "丁香",
   "How Fair This Spot": "这里多好", "Zdes' khorosho": "这里多好", "Sunshine Over Tashkurgan": "阳光照耀着塔什库尔干",
-  "He Zhanhao": "何占豪", "Chen Gang": "陈钢",
+  "He Zhanhao": "何占豪", "Rachmaninov": "拉赫玛尼诺夫", "Chen Gang": "陈钢",
 };
 function localizeWorks(text) {
   let out = text;
@@ -943,10 +943,10 @@ function numZh(n) { return n <= 10 ? NUM_ZH[n] : String(n); }
 
 // 服务端中文标题重排：钢琴协奏曲 第2号 C小调, Op. 18 -> C小调第二钢琴协奏曲：拉二
 function localizeZhTitle(text) {
-  const m = text.match(/^(小提琴|钢琴|大提琴|长笛|单簧管|双簧管)?(协奏曲|交响曲|奏鸣曲|小夜曲|组曲|序曲)\s*第(\d+)号\s*([A-G](?:大调|小调)|降[A-G]大调|升[A-G]小调)?,?\s*((?:Op\.|K\.|RV|BWV|B\.)\s*\d+)?(.*)$/);
+  const m = text.match(/^(小提琴|钢琴|大提琴|长笛|单簧管|双簧管)?(协奏曲|交响曲|奏鸣曲|小夜曲|组曲|序曲)\s*第(\d+)号\s*([A-G]\s*(?:大调|小调)|降[A-G]\s*大调|升[A-G]\s*小调)?,?\s*((?:Op\.|K\.|RV|BWV|B\.)\s*\d+)?(.*)$/);
   if (!m) return null;
   const [, ins, genre, num, key, opus, rest] = m;
-  let title = (key || "") + "第" + numZh(+num) + (ins || "") + genre;
+  let title = ((key || "").replace(/\s+/g, "")) + "第" + numZh(+num) + (ins || "") + genre;
   let alias = "";
   if (opus) for (const a of ALIASES) {
     if (a.alias && opus.replace(/\s+/g, " ").includes(a.opus) && a.genre === (ins || "") + genre) { alias = a.alias; break; }
