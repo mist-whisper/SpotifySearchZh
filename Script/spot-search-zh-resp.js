@@ -1,4 +1,4 @@
-const BUILD_RESP_002 = "20261224-02"; console.log("[SpotifySearchZh] BUILD_RESP_002");
+const BUILD_RESP_002 = "20261224-03"; console.log("[SpotifySearchZh] BUILD_RESP_002");
 // SpotifySearchZh 响应汉化脚本
 // 代码结构：词典数据区（勿格式化）/ 文法层 / 上下文判定 / Protobuf 处理 / 主流程
 // 维护规矩：改脚本同步 bump 插件日期；改词典先跑 tests/regression-test.js 重复键审计
@@ -7,7 +7,7 @@ const BUILD_RESP_002 = "20261224-02"; console.log("[SpotifySearchZh] BUILD_RESP_
 // 通用遍历 protobuf：文本字段做词典替换并按新长度重新编码，ID/链接类字符串不动，
 // 任何异常放行原响应。乐团与指挥一并汉化，繁体统一转简体。词典外的英文原样保留。
 
-const REV = {
+const REV = {"BBC Symphony Orchestra": "BBC交响乐团", "BBC Philharmonic": "BBC爱乐乐团", "London Symphony Orchestra": "伦敦交响乐团", "London Philharmonic Orchestra": "伦敦爱乐乐团", "Berlin Philharmonic": "柏林爱乐乐团", "Vienna Philharmonic": "维也纳爱乐乐团", "New York Philharmonic": "纽约爱乐乐团", "Chicago Symphony Orchestra": "芝加哥交响乐团", "Boston Symphony Orchestra": "波士顿交响乐团", "Cleveland Orchestra": "克利夫兰管弦乐团", "Philadelphia Orchestra": "费城管弦乐团", "Royal Concertgebouw Orchestra": "阿姆斯特丹皇家音乐厅管弦乐团", "Orchestre de Paris": "巴黎管弦乐团", "Staatskapelle Dresden": "德累斯顿国家管弦乐团", "Gewandhausorchester Leipzig": "莱比锡布商大厦管弦乐团", "Shanghai Symphony Orchestra": "上海交响乐团", "Singapore Symphony Orchestra": "新加坡交响乐团", 
  "Mussorgsky": "穆索尔斯基",
  "Tchaikovsky": "柴可夫斯基",
  "Rachmaninoff": "拉赫玛尼诺夫",
