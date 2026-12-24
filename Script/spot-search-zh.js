@@ -1,4 +1,4 @@
-const BUILD_REQ = "005"; console.log("[SpotifySearchZh] BUILD_REQ " + BUILD_REQ);
+const BUILD_REQ = "006"; console.log("[SpotifySearchZh] BUILD_REQ " + BUILD_REQ);
 // Spotify 搜索汉化：把中文古典乐人名/作品名在发出前换成 Spotify 曲库用的英文名。
 // 接口（2026-12-23 真机抓包确认）：
 //   GET *-spclient.spotify.com/searchview/v3/autocomplete?query=穆索尔斯基&locale=zh-Hans&...
