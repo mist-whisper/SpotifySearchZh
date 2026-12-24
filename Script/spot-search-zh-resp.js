@@ -872,7 +872,8 @@ const WORKS = {
   "L'Orfeo": "奥菲欧", "Il Ritorno d'Ulisse": "尤利西斯归乡",
   "L'incoronazione di Poppea": "波佩亚的加冕", "Dido's Lament": "狄朵的哀歌", "Songs My Mother Taught Me": "母亲教我的歌",
   "Rhapsody on a Theme of Paganini": "帕格尼尼主题狂想曲", "Lilacs": "丁香",
-  "How Fair This Spot": "这里多好", "Zdes' khorosho": "这里多好",
+  "How Fair This Spot": "这里多好", "Zdes' khorosho": "这里多好", "Sunshine Over Tashkurgan": "阳光照耀着塔什库尔干",
+  "He Zhanhao": "何占豪", "Chen Gang": "陈钢",
 };
 function localizeWorks(text) {
   let out = text;
@@ -930,7 +931,7 @@ const INSTRUMENTS = { "Violin": "小提琴", "Viola": "中提琴", "Cello": "大
   "Flute": "长笛", "Oboe": "双簧管", "Clarinet": "单簧管", "Bassoon": "巴松", "Horn": "圆号",
   "Trumpet": "小号", "Harp": "竖琴", "Guitar": "吉他", "Organ": "管风琴", "Voice": "声乐" };
 const GENRES = { "Concerto": "协奏曲", "Symphony": "交响曲", "Sonata": "奏鸣曲",
-  "String Quartet": "弦乐四重奏", "Piano Trio": "钢琴三重奏", "Quartet": "四重奏", "Quintet": "五重奏", "Serenade": "小夜曲", "Suite": "组曲", "Overture": "序曲" };
+  "String Quartet": "弦乐四重奏", "Piano Trio": "钢琴三重奏", "Quartet": "四重奏", "Quintet": "五重奏", "Serenade": "小夜曲", "Suite": "组曲", "Overture": "序曲", "Sinfonia Concertante": "协奏交响曲", "Rondo": "回旋曲", "Adagio": "柔板" };
 function parseKey(s) {
   const m = s.match(/^([A-G])(?:-(flat|sharp))? (Major|Minor)$/i);
   if (!m) return null;
@@ -939,6 +940,22 @@ function parseKey(s) {
 }
 const NUM_ZH = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 function numZh(n) { return n <= 10 ? NUM_ZH[n] : String(n); }
+
+// 服务端中文标题重排：钢琴协奏曲 第2号 C小调, Op. 18 -> C小调第二钢琴协奏曲：拉二
+function localizeZhTitle(text) {
+  const m = text.match(/^(小提琴|钢琴|大提琴|长笛|单簧管|双簧管)?(协奏曲|交响曲|奏鸣曲|小夜曲|组曲|序曲)\s*第(\d+)号\s*([A-G](?:大调|小调)|降[A-G]大调|升[A-G]小调)?,?\s*((?:Op\.|K\.|RV|BWV|B\.)\s*\d+)?(.*)$/);
+  if (!m) return null;
+  const [, ins, genre, num, key, opus, rest] = m;
+  let title = (key || "") + "第" + numZh(+num) + (ins || "") + genre;
+  let alias = "";
+  if (opus) for (const a of ALIASES) {
+    if (a.alias && opus.replace(/\s+/g, " ").includes(a.opus) && a.genre === (ins || "") + genre) { alias = a.alias; break; }
+  }
+  if (alias) title += "：" + alias;
+  else if (opus) title += ", " + opus;
+  return title + (rest || "");
+}
+
 const CATALOG_COMPOSER = { "K.": "莫扎特", "KV": "莫扎特", "RV": "维瓦尔第", "BWV": "巴赫",
   "Hob.": "海顿", "D.": "舒伯特", "B.": "德沃夏克", "WoO": "贝多芬", "Sz.": "巴托克",
   "S.": "李斯特", "HWV": "亨德尔", "TWV": "泰勒曼", "Z.": "珀塞尔" };
@@ -978,11 +995,13 @@ function localizeGrammar(text) {
   let count = "";
   const cm = body.match(/^\s*(\d+)\s+/);
   if (cm && genre) { count = cm[1]; body = body.replace(/^\s*\d+\s+/, " "); }
+  const foundIns = [];
   for (const ins of Object.keys(INSTRUMENTS)) {
-    if (new RegExp("\\b" + ins + "\\b", "i").test(body)) { instrument = INSTRUMENTS[ins]; body = body.replace(new RegExp("\\b" + ins + "\\b", "i"), " "); break; }
+    if (new RegExp("\\b" + ins + "\\b", "i").test(body)) { foundIns.push(INSTRUMENTS[ins]); body = body.replace(new RegExp("\\b" + ins + "\\b", "i"), " "); }
   }
+  instrument = foundIns.join("与");
   if (/for Strings/i.test(body)) { instrument = "弦乐"; body = body.replace(/for Strings/i, " "); }
-  body = body.replace(/\bfor\b|\band Orchestra\b|\bOrchestra\b/gi, " ");
+  body = body.replace(/\bfor\b|\band Orchestra\b|\bOrchestra\b|&/gi, " ");
   const rest = body.replace(/[,，]/g, " ").replace(/\s+/g, " ").trim();
   if (!genre && !key) return null;
   if (rest && /[A-Za-z]{3,}/.test(rest)) return null;
@@ -1005,8 +1024,11 @@ function localizeGrammar(text) {
 }
 
 function localizeText(text) {
+  // 长英文散文（艺人简介）整段豁免，只做繁转简，避免个别词被替换
+  if (text.length > 200 && (text.match(/[A-Za-z]/g) || []).length / text.length > 0.6)
+    return toSimplified(text);
   text = localizeWorks(text);
-  const grammar = localizeGrammar(text);
+  const grammar = localizeGrammar(text) || localizeZhTitle(text);
   if (grammar) text = grammar;
   // 文本里已有中文名时不替换英文名，避免歌单标题重复（Jay Chou ... 周杰伦最佳精选）
   let out = text.replace(PATTERN, (m, pre, name) => {
