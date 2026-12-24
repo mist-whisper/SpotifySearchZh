@@ -979,7 +979,7 @@ function localizeGrammar(text) {
   const opusStr = catalogs.map(c => c.full).join(", ");
   let alias = "";
   for (const a of ALIASES) {
-    if (a.alias && opusStr.includes(a.opus) && a.genre === instrument + genre && (!a.composer || !CTX_COMPOSER || CTX_COMPOSER[0] === a.composer)) { alias = a.alias; break; }
+    if (a.alias && opusStr.includes(a.opus) && (instrument + genre).endsWith(a.genre) && (!a.composer || !CTX_COMPOSER || CTX_COMPOSER[0] === a.composer)) { alias = a.alias; break; }
   }
   if (!alias && quotedAlias) {
     const qaZh = { "American": "美国", "Eroica": "英雄", "Pathétique": "悲怆", "Kreutzer": "克鲁采", "Moonlight": "月光", "Appassionata": "热情", "Pastoral": "田园", "Choral": "合唱", "Surprise": "惊愕", "Farewell": "告别", "Clock": "时钟", "Military": "军队", "London": "伦敦", "Paris": "巴黎", "Prague": "布拉格" }[quotedAlias];
