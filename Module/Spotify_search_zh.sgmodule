@@ -2,7 +2,7 @@
 #!desc=中文搜音乐、结果看中文：中文名在搜索发出前换成 Spotify 曲库的英文名（如搜「图画展览会」查 Pictures at an Exhibition），搜索结果与专辑页里的人名、作品名与体裁词再换回中文。本地词典没有的词，提交时在线查 Wikidata 并缓存，仍查不到的转拼音。乐团与指挥一并汉化，繁体统一转简体。
 #!author=wish[https://github.com/mist-whisper]
 #!category=功能增强
-#!date=2026-12-24 12:36:00
+#!date=2026-12-24 13:27:00
 
 [Script]
 Spotify搜索汉化 = type=http-request, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/searchview\/v\d+\/(?:autocomplete|search)\?, script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh.js, timeout=10

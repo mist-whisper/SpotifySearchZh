@@ -1090,7 +1090,7 @@ function localizeText(text) {
     return text.split(/\s*([&;])\s*/).map(seg =>
       (seg === "&" || seg === ";") ? " " + seg + " " : localizeText(seg)).join("");
   }
-  if ((text.match(/[A-Za-z]+/g) || []).length >= 6 && !/Op\.|K\.|BWV|RV/.test(text)) {
+  if ((text.match(/[A-Za-z]+/g) || []).length >= 6 && !/Op\.|K\.|BWV|RV|D\.|B\.|S\.|WWV|WoO/.test(text)) {
     const w = localizeWorks(text);
     return toSimplified(w.replace(PATTERN, (m, pre, name) => { const zh = LOWER[name.toLowerCase()]; return zh && !Object.values(GENRES).includes(zh) ? pre + zh : m; }));
   }
@@ -1144,11 +1144,44 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 let replaced = 0;
 
+const CONFIG = { maxProtoDepth: 12, maxFields: 20000, debug: false };
+function logError(scope, e) { if (CONFIG.debug) console.log("[SpotifySearchZh] " + scope + ": " + e); }
+function tryDecodeText(payload) {
+  try {
+    const t = decoder.decode(payload);
+    if (t && [...t].every(ch => ch >= " " || ch === "\n" || ch === "\t")) return t;
+  } catch (e) { logError("decode", e); }
+  return null;
+}
+function isProtectedText(text) {
+  return /spotify:|https?:|^[A-Za-z0-9_\-+/=]{16,}$/.test(text);
+}
+function processLengthDelimited(payload, depth) {
+  const text = tryDecodeText(payload);
+  if (text !== null && !isProtectedText(text)) {
+    const localized = localizeText(text);
+    if (localized !== text) { replaced++; return encoder.encode(localized); }
+  }
+  if (payload.length > 1) {
+    try { return processMessage(payload, depth + 1); }
+    catch (e) { logError("nested", e); return payload; }
+  }
+  return payload;
+}
+function encodeField(no, payload) {
+  return concat([
+    Uint8Array.from(writeVarint(no * 8 + 2)),
+    Uint8Array.from(writeVarint(payload.length)),
+    payload,
+  ]);
+}
+let fieldCount = 0;
 function processMessage(buf, depth) {
-  if (depth > 12) throw new Error("too deep");
+  if (depth > CONFIG.maxProtoDepth) throw new Error("too deep");
   const parts = [];
   let pos = 0;
   while (pos < buf.length) {
+    if (++fieldCount > CONFIG.maxFields) throw new Error("too many fields");
     const start = pos;
     const key = readVarint(buf, pos);
     const no = Math.floor(key.value / 8), wire = key.value % 8;
@@ -1162,24 +1195,7 @@ function processMessage(buf, depth) {
       const payload = buf.subarray(len.pos, len.pos + len.value);
       if (payload.length !== len.value) throw new Error("truncated field");
       pos = len.pos + len.value;
-      let next = payload;
-      let text = null;
-      try {
-        const t = decoder.decode(payload);
-        if (t && [...t].every(ch => ch >= " " || ch === "\n" || ch === "\t")) text = t;
-      } catch (e) {}
-      if (text !== null && !/spotify:|https?:|^[A-Za-z0-9_\-+/=]{16,}$/.test(text)) {
-        const localized = localizeText(text);
-        if (localized !== text) { next = encoder.encode(localized); replaced++; }
-      }
-      if (next === payload && payload.length > 1) {
-        try { next = processMessage(payload, depth + 1); } catch (e) { next = payload; }
-      }
-      parts.push(concat([
-        Uint8Array.from(writeVarint(no * 8 + 2)),
-        Uint8Array.from(writeVarint(next.length)),
-        next,
-      ]));
+      parts.push(encodeField(no, processLengthDelimited(payload, depth)));
     } else throw new Error("wire " + wire);
   }
   if (pos !== buf.length) throw new Error("trailing bytes");
@@ -1189,7 +1205,7 @@ function processMessage(buf, depth) {
 try {
   const body = $response.body;
   const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
-  replaced = 0;
+  replaced = 0; fieldCount = 0;
   try { detectContext(decoder.decode(bytes)); } catch (e) {
     let raw = ""; for (let i = 0; i < bytes.length; i++) raw += String.fromCharCode(bytes[i]);
     detectContext(raw);
