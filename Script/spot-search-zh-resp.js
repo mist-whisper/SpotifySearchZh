@@ -1,3 +1,4 @@
+const BUILD_RESP_002 = "20261224-02"; console.log("[SpotifySearchZh] BUILD_RESP_002");
 // SpotifySearchZh 响应汉化脚本
 // 代码结构：词典数据区（勿格式化）/ 文法层 / 上下文判定 / Protobuf 处理 / 主流程
 // 维护规矩：改脚本同步 bump 插件日期；改词典先跑 tests/regression-test.js 重复键审计
@@ -1038,7 +1039,7 @@ function localizeText(text) {
   // 英文名+中文名混排标准化：Jolin 蔡依林 -> 蔡依林（整段恰为英文词组加中文名时）
   const mixed = out.match(/^([A-Za-z][A-Za-z.'-]{2,})\s?([\u4e00-\u9fff]{2,6})$/) || out.match(/^[\u4e00-\u9fff]{2,6}\s?[A-Za-z][A-Za-z.'-]{2,}$/);
   if (mixed) out = mixed[2] || mixed[1];
-  return toSimplified(out);
+  return toSimplified(out.replace(/([\u4e00-\u9fff])\s+and\s+([\u4e00-\u9fff])/g, "$1、$2").replace(/([\u4e00-\u9fff])和([\u4e00-\u9fff]{2,4})$/g, "$1、$2"));
 }
 
 function readVarint(buf, pos) {
