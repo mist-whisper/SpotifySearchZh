@@ -875,7 +875,7 @@ const WORKS = {
   "How Fair This Spot": "这里多好", "Zdes' khorosho": "这里多好", "Sunshine Over Tashkurgan": "阳光照耀着塔什库尔干",
   "He Zhanhao": "何占豪", "Rachmaninov": "拉赫玛尼诺夫", "Préludes": "前奏曲集", "Preludes": "前奏曲集",
   "Études-Tableaux": "练习曲-音画", "Etudes-Tableaux": "练习曲-音画",
-  "Moments musicaux": "音乐瞬间", "Most Popular Pieces": "最受欢迎作品", "Chen Gang": "陈钢",
+  "Moments musicaux": "音乐瞬间", "练习曲-Tableaux": "练习曲-音画", "Tableaux": "音画", "Most Popular Pieces": "最受欢迎作品", "Chen Gang": "陈钢",
 };
 function localizeWorks(text) {
   let out = text;
