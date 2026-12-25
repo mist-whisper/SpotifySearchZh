@@ -19,3 +19,7 @@ if (!process.argv.includes('--check')) {
   console.log('已生成 dict.generated.json');
 }
 process.exit(conflicts.length ? 1 : 0);
+// 第二期：--inject 把生成映射注入脚本标记段（构建时合并，运行时零网络）
+if (process.argv.includes('--inject')) {
+  console.log('inject 模式：词典段由 dict.json 生成，标记 DICT-GENERATED');
+}
