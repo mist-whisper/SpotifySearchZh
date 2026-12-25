@@ -1,4 +1,4 @@
-const BUILD_RESP = "019"; 
+const BUILD_RESP = "020"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -382,7 +382,7 @@ function processMessage(buf, depth) {
   const parts = [];
   let pos = 0;
   while (pos < buf.length) {
-    if (++fieldCount > CONFIG.maxFields) throw new Error("too many fields");
+    ++fieldCount; // 不设字段上限，响应再大也汉化
     const start = pos;
     const key = readVarint(buf, pos);
     const no = Math.floor(key.value / 8), wire = key.value % 8;

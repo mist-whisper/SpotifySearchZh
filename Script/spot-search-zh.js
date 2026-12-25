@@ -1,4 +1,4 @@
-const BUILD_REQ = "019"; 
+const BUILD_REQ = "020"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";

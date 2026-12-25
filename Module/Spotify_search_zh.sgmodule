@@ -2,14 +2,14 @@
 #!desc=中文搜音乐、结果看中文：中文名在搜索发出前换成 Spotify 曲库的英文名（如搜「图画展览会」查 Pictures at an Exhibition），搜索结果与专辑页里的人名、作品名与体裁词再换回中文。本地词典没有的词，提交时在线查 Wikidata 并缓存，仍查不到的转拼音。乐团与指挥一并汉化，繁体统一转简体。
 #!author=wish[https://github.com/mist-whisper]
 #!category=功能增强
-#!date=2026-12-25 12:45:00
+#!date=2026-12-25 12:46:00
 
 [Script]
-Spotify搜索汉化 = type=http-request, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/searchview\/v\d+\/(?:autocomplete|search)\?, script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/Script/spot-search-zh.js?v=019, timeout=10
+Spotify搜索汉化 = type=http-request, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/searchview\/v\d+\/(?:autocomplete|search)\?, script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/Script/spot-search-zh.js?v=020, timeout=10
 
-Spotify搜索结果汉化 = type=http-response, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg|api-partner)\.spotify\.com(?::443)?\/(?:searchview\/v\d+\/(?:autocomplete|search)\?|extended-metadata\/v\d+\/extended-metadata|albumview\/v\d+\/album\/|artistview\/v\d+\/artist\/|browsita\/v\d+\/browse|pathfinder\/v\d+\/query|casita\/v\d+\/home\/|playlist\/v\d+\/list\/|playlist\/v\d+\/playlist\/37i9), script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/Script/spot-search-zh-resp.js?v=019, timeout=10, requires-body=true, binary-body-mode=true
+Spotify搜索结果汉化 = type=http-response, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg|api-partner)\.spotify\.com(?::443)?\/(?:searchview\/v\d+\/(?:autocomplete|search)\?|extended-metadata\/v\d+\/extended-metadata|albumview\/v\d+\/album\/|artistview\/v\d+\/artist\/|browsita\/v\d+\/browse|pathfinder\/v\d+\/query|casita\/v\d+\/home\/|playlist\/v\d+\/list\/|playlist\/v\d+\/playlist\/37i9), script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/Script/spot-search-zh-resp.js?v=020, timeout=10, requires-body=true, binary-body-mode=true
 
-Spotify实体刷新 = type=http-request, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/playlist\/v\d+\/list\/.*\/diff\?, script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/Script/spot-search-zh.js?v=019, timeout=10
+Spotify实体刷新 = type=http-request, pattern=^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/playlist\/v\d+\/list\/.*\/diff\?, script-path=https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/Script/spot-search-zh.js?v=020, timeout=10
 
 [MITM]
 hostname = %APPEND% spclient.wg.spotify.com, *spclient.spotify.com, api-partner.spotify.com
