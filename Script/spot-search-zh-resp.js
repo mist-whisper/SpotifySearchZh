@@ -1,4 +1,25 @@
-const BUILD_RESP = "006"; console.log("[SpotifySearchZh] BUILD_RESP " + BUILD_RESP);
+const BUILD_RESP = "007"; 
+// 远程词典加载器：异步预热，缓存优先，失败回退内置
+const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/dict.generated.json";
+const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
+let remoteDict = null;
+try { remoteDict = JSON.parse($persistentStore.read(DICT_CACHE_KEY) || "null"); } catch (e) {}
+function refreshRemoteDict() {
+  try {
+    $httpClient.get({ url: DICT_URL, timeout: 5 }, (err, resp, data) => {
+      try {
+        const parsed = JSON.parse(data);
+        if (parsed && parsed.forward && parsed.reverse) {
+          remoteDict = parsed;
+          $persistentStore.write(JSON.stringify(parsed), DICT_CACHE_KEY);
+          console.log("[SpotifySearchZh] dict updated " + (parsed.version || ""));
+        }
+      } catch (e) { console.log("[SpotifySearchZh] dict refresh failed, keep cache"); }
+    });
+  } catch (e) {}
+}
+refreshRemoteDict();
+console.log("[SpotifySearchZh] BUILD_RESP " + BUILD_RESP);
 // SpotifySearchZh 响应汉化脚本
 // 代码结构：词典数据区（勿格式化）/ 文法层 / 上下文判定 / Protobuf 处理 / 主流程
 // 维护规矩：改脚本同步 bump 插件日期；改词典先跑 tests/regression-test.js 重复键审计

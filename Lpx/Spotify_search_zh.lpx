@@ -6,14 +6,14 @@
 #!loon_version=3.5.1(983)
 #!homepage=https://kelvinlab.wuyra.com
 #!icon=https://resource.wuyra.com/Icon/App_icon/120px/Spotify.png
-#!date=2026-12-24 17:02:00
+#!date=2026-12-25 11:34:00
 
 [Script]
-request if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/searchview\/v\d+\/(?:autocomplete|search)\?/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh.js?v=006") with tag="Spotify搜索汉化", timeout=10
+request if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/searchview\/v\d+\/(?:autocomplete|search)\?/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh.js?v=007") with tag="Spotify搜索汉化", timeout=10
 
-response if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg|api-partner)\.spotify\.com(?::443)?\/(?:searchview\/v\d+\/(?:autocomplete|search)\?|extended-metadata\/v\d+\/extended-metadata|albumview\/v\d+\/album\/|artistview\/v\d+\/artist\/|browsita\/v\d+\/browse|pathfinder\/v\d+\/query|casita\/v\d+\/home\/|playlist\/v\d+\/list\/|playlist\/v\d+\/playlist\/37i9)/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh-resp.js?v=006") with tag="Spotify搜索结果汉化", timeout=10, requires_body=true, binary_body_mode=true
+response if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg|api-partner)\.spotify\.com(?::443)?\/(?:searchview\/v\d+\/(?:autocomplete|search)\?|extended-metadata\/v\d+\/extended-metadata|albumview\/v\d+\/album\/|artistview\/v\d+\/artist\/|browsita\/v\d+\/browse|pathfinder\/v\d+\/query|casita\/v\d+\/home\/|playlist\/v\d+\/list\/|playlist\/v\d+\/playlist\/37i9)/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh-resp.js?v=007") with tag="Spotify搜索结果汉化", timeout=10, requires_body=true, binary_body_mode=true
 
-request if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/playlist\/v\d+\/list\/.*\/diff\?/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh.js?v=006") with tag="Spotify实体刷新", timeout=10
+request if ${url} ~= /^https:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/playlist\/v\d+\/list\/.*\/diff\?/i then script("https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/Script/spot-search-zh.js?v=007") with tag="Spotify实体刷新", timeout=10
 
 [Mitm]
 hostname=spclient.wg.spotify.com,*spclient.spotify.com,api-partner.spotify.com
