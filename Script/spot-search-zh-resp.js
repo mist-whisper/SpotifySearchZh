@@ -1,4 +1,4 @@
-const BUILD_RESP = "014"; 
+const BUILD_RESP = "015"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -28,6 +28,7 @@ console.log("[SpotifySearchZh] BUILD_RESP " + BUILD_RESP);
 // 通用遍历 protobuf：文本字段做词典替换并按新长度重新编码，ID/链接类字符串不动，
 // 任何异常放行原响应。乐团与指挥一并汉化，繁体统一转简体。词典外的英文原样保留。
 
+let GRAMMAR_EARLY=1;
 const REV = (remoteDict && remoteDict.reverse) || {}; // 手工映射已剥离至 dict.json，远程/缓存引用
 
 // 首字母大写变体（Pictures At An Exhibition 这类标题式大小写）
@@ -95,7 +96,7 @@ function loadRevCache() {
 const unknownNames = new Set();
 const unknownWorks = new Set();
 let CTX_COMPOSER = null;
-const COMPOSER_SURNAMES = [["Dvořák","德沃夏克"],["Beethoven","贝多芬"],["Mozart","莫扎特"],["Bach","巴赫"],["Brahms","勃拉姆斯"],["Chopin","肖邦"],["Ravel","拉威尔"],["Debussy","德彪西"],["Tchaikovsky","柴可夫斯基"],["Rachmaninoff","拉赫玛尼诺夫"],["Rachmaninov","拉赫玛尼诺夫"],["Schubert","舒伯特"],["Schumann","舒曼"],["Mendelssohn","门德尔松"],["Liszt","李斯特"],["Wagner","瓦格纳"],["Verdi","威尔第"],["Puccini","普契尼"],["Mahler","马勒"],["Sibelius","西贝柳斯"],["Grieg","格里格"],["Handel","亨德尔"],["Vivaldi","维瓦尔第"],["Haydn","海顿"],["Strauss","施特劳斯"],["Prokofiev","普罗科菲耶夫"],["Shostakovich","肖斯塔科维奇"],["Stravinsky","斯特拉文斯基"],["Mussorgsky","穆索尔斯基"],["Field","菲尔德"]];
+const COMPOSER_SURNAMES = (GRAMMAR.COMPOSER_SURNAMES || {});
 function detectContext(rawText) {
   const counts = COMPOSER_SURNAMES.map(([en, zh]) => [en, zh, rawText.split(en).length - 1]).filter(c => c[2] >= 3).sort((a,b)=>b[2]-a[2]);
   CTX_COMPOSER = counts.length && (counts.length === 1 || counts[0][2] >= counts[1][2] * 3) ? counts[0] : null;
@@ -171,12 +172,7 @@ function addAlias(text) {
 }
 
 // 曲名文法层：古典标题模板解析重排，匹配失败返回 null 交逐词替换
-const INSTRUMENTS = { "Violin": "小提琴", "Viola": "中提琴", "Cello": "大提琴", "Piano": "钢琴",
-  "Flute": "长笛", "Oboe": "双簧管", "Clarinet": "单簧管", "Bassoon": "巴松", "Horn": "圆号",
-  "Trumpet": "小号", "Harp": "竖琴", "Guitar": "吉他", "Organ": "管风琴", "Voice": "声乐",
-  "Double Bass": "低音提琴", "Trombone": "长号", "Tuba": "大号", "Percussion": "打击乐",
-  "Harpsichord": "羽管键琴", "Mandolin": "曼陀林", "Saxophone": "萨克斯", "Recorder": "竖笛",
-  "English Horn": "英国管", "Cor Anglais": "英国管", "Piccolo": "短笛", "Timpani": "定音鼓" };
+const INSTRUMENTS = (GRAMMAR.INSTRUMENTS || {});
 const GENRES = (GRAMMAR.GENRES || {});
 function parseKey(s) {
   const m = s.match(/^([A-G])(?:[- ](flat|sharp))? (Major|Minor)$/i);
@@ -184,7 +180,7 @@ function parseKey(s) {
   const acc = m[2] ? (m[2].toLowerCase() === "flat" ? "降" : "升") : "";
   return acc + m[1].toUpperCase() + (m[3].toLowerCase() === "major" ? "大调" : "小调");
 }
-const NUM_ZH = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+const NUM_ZH = (GRAMMAR.NUM_ZH || []);
 function numZh(n) { return n <= 10 ? NUM_ZH[n] : String(n); }
 
 // 服务端中文标题重排：钢琴协奏曲 第2号 C小调, Op. 18 -> C小调第二钢琴协奏曲：拉二
@@ -207,9 +203,7 @@ function localizeZhTitle(text) {
   return title + (rest || "");
 }
 
-const CATALOG_COMPOSER = { "K.": "莫扎特", "KV": "莫扎特", "RV": "维瓦尔第", "BWV": "巴赫",
-  "Hob.": "海顿", "D.": "舒伯特", "B.": "德沃夏克", "WoO": "贝多芬", "Sz.": "巴托克",
-  "S.": "李斯特", "HWV": "亨德尔", "TWV": "泰勒曼", "Z.": "珀塞尔", "WWV": "瓦格纳", "L.": "德彪西", "M.": "拉威尔" };
+const CATALOG_COMPOSER = (GRAMMAR.CATALOG_COMPOSER || {});
 function localizeGrammar(text) {
   text = text.replace(/\s*-\s*(Remastered|Remaster|Live|Mono|Stereo)(\s+\d{4})?\s*$/i, "");
   let prefix = "", body = text;
