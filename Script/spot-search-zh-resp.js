@@ -1,6 +1,6 @@
-const BUILD_RESP = "009"; 
+const BUILD_RESP = "010"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
-const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/dict.generated.json";
+const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
 let remoteDict = null;
 try { remoteDict = JSON.parse($persistentStore.read(DICT_CACHE_KEY) || "null"); } catch (e) {}
@@ -1093,7 +1093,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 let replaced = 0;
 
-const CONFIG = { maxProtoDepth: 12, maxFields: 20000, maxContextScan: 65536, maxUnknownQueries: 4, debug: false };
+const CONFIG = { maxProtoDepth: 12, maxFields: 60000, maxContextScan: 65536, maxUnknownQueries: 4, debug: false };
 function logError(scope, e) { if (CONFIG.debug) console.log("[SpotifySearchZh] " + scope + ": " + e); }
 function tryDecodeText(payload) {
   if (payload.length < 3) return null;
