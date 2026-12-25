@@ -1,4 +1,4 @@
-const BUILD_RESP = "015"; 
+const BUILD_RESP = "016"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -51,7 +51,7 @@ let GRAMMAR={}; try{GRAMMAR=JSON.parse($persistentStore.read("spot-search-zh-gra
 try{$httpClient.get({url:"https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.grammar.json",timeout:8},(err,resp,data)=>{try{const p=JSON.parse(data); if(p.grammar){$persistentStore.write(JSON.stringify(p),"spot-search-zh-grammar-cache-v1");}}catch(e){}});}catch(e){}
 const T2S_DATA = (GRAMMAR.T2S_DATA || "");
 let t2sMap = null;
-const T2S_PHRASES = {"蕭邦": "肖邦", "莫札特": "莫扎特", "韓德爾": "亨德尔", "海頓": "海顿", "舒伯特": "舒伯特", "李斯特": "李斯特", "華格納": "瓦格纳", "布拉姆斯": "勃拉姆斯", "孟德爾頌": "门德尔松", "德布西": "德彪西", "拉威爾": "拉威尔", "史特拉汶斯基": "斯特拉文斯基", "蕭士塔高維契": "肖斯塔科维奇", "普羅高菲夫": "普罗科菲耶夫", "德弗札克": "德沃夏克", "西貝流士": "西贝柳斯", "葛利格": "格里格", "威爾第": "威尔第", "普契尼": "普契尼", "羅西尼": "罗西尼", "韋瓦第": "维瓦尔第", "巴哈": "巴赫"};
+const T2S_PHRASES = (GRAMMAR.T2S_PHRASES || {});
 function toSimplified(text) {
   let out = text;
   for (const k of Object.keys(T2S_PHRASES)) out = out.split(k).join(T2S_PHRASES[k]);
@@ -231,13 +231,7 @@ function localizeGrammar(text) {
   for (const g of Object.keys(GENRES).sort((a, b) => b.length - a.length)) {
     if (new RegExp("\\b" + g + "s?\\b", "i").test(body)) { genre = GENRES[g]; body = body.replace(new RegExp("\\b" + g + "s?\\b", "i"), " "); break; }
   }
-  if (/Bagatelle/i.test(body)) { genre = "小品"; body = body.replace(/Bagatelle/i, " "); }
-  if (/Humoresques?/i.test(body)) { genre = "幽默曲"; body = body.replace(/Humoresques?/i, " "); }
-  if (/Vocalise/i.test(body)) { genre = "练声曲"; body = body.replace(/Vocalise/i, " "); }
-  if (/Prélude|Prelude/i.test(body)) { genre = "前奏曲"; body = body.replace(/Prélude|Prelude/i, " "); }
-  if (/Romantic Pieces?/i.test(body)) { genre = "浪漫小品"; body = body.replace(/Romantic Pieces?/i, " "); }
-  if (/\bSongs\b/i.test(body)) { genre = "歌曲"; body = body.replace(/\bSongs\b/i, " "); }
-  if (/Rhapsody on a Theme of/i.test(body)) { genre = "主题狂想曲"; body = body.replace(/Rhapsody on a Theme of/i, " "); }
+  for (const [pat,zh] of (GRAMMAR.GENRE_EXTRA||[])) { const re=new RegExp(pat,"i"); if (re.test(body)) { genre=zh; body=body.replace(re," "); break; } }
   let count = "";
   const cm = body.match(/^\s*(\d+)\s+/);
   if (cm && genre) { count = cm[1]; body = body.replace(/^\s*\d+\s+/, " "); }
