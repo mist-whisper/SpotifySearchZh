@@ -1,4 +1,4 @@
-const BUILD_RESP = "016"; 
+const BUILD_RESP = "017"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -252,7 +252,7 @@ function localizeGrammar(text) {
     if (a.alias && opusStr.includes(a.opus) && (instrument + genre).endsWith(a.genre) && (!a.composer || !CTX_COMPOSER || CTX_COMPOSER[0] === a.composer)) { alias = a.alias; break; }
   }
   if (!alias && quotedAlias) {
-    const qaZh = { "American": "美国", "Eroica": "英雄", "Pathétique": "悲怆", "Kreutzer": "克鲁采", "Moonlight": "月光", "Appassionata": "热情", "Pastoral": "田园", "Choral": "合唱", "Surprise": "惊愕", "Farewell": "告别", "Clock": "时钟", "Military": "军队", "London": "伦敦", "Paris": "巴黎", "Prague": "布拉格" }[quotedAlias];
+    const qaZh = (GRAMMAR.QA_ZH || {});[quotedAlias];
     if (qaZh) alias = qaZh;
     else if (/[\u4e00-\u9fff]/.test(quotedAlias)) alias = quotedAlias;
   }

@@ -1,4 +1,4 @@
-const BUILD_REQ = "016"; 
+const BUILD_REQ = "017"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -58,7 +58,7 @@ function translateLocal(q, cache) {
   for (const [k, v] of variants) {
     if (out.includes(k)) out = out.split(k).join(" " + v + " ");
   }
-  const NUM = {"一":"1","二":"2","三":"3","四":"4","五":"5","六":"6","七":"7","八":"8","九":"9","十":"10"};
+  const NUM = (GRAMMAR.NUM_MAP || {});
   out = out.replace(/第([一二三四五六七八九十])/g, (s, n) => " No. " + NUM[n] + " ");
   return out.replace(/\s+/g, " ").trim();
 }
