@@ -1,4 +1,25 @@
-const BUILD_REQ = "006"; console.log("[SpotifySearchZh] BUILD_REQ " + BUILD_REQ);
+const BUILD_REQ = "007"; 
+// 远程词典加载器：异步预热，缓存优先，失败回退内置
+const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/dict.generated.json";
+const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
+let remoteDict = null;
+try { remoteDict = JSON.parse($persistentStore.read(DICT_CACHE_KEY) || "null"); } catch (e) {}
+function refreshRemoteDict() {
+  try {
+    $httpClient.get({ url: DICT_URL, timeout: 5 }, (err, resp, data) => {
+      try {
+        const parsed = JSON.parse(data);
+        if (parsed && parsed.forward && parsed.reverse) {
+          remoteDict = parsed;
+          $persistentStore.write(JSON.stringify(parsed), DICT_CACHE_KEY);
+          console.log("[SpotifySearchZh] dict updated " + (parsed.version || ""));
+        }
+      } catch (e) { console.log("[SpotifySearchZh] dict refresh failed, keep cache"); }
+    });
+  } catch (e) {}
+}
+refreshRemoteDict();
+console.log("[SpotifySearchZh] BUILD_REQ " + BUILD_REQ);
 // Spotify 搜索汉化：把中文古典乐人名/作品名在发出前换成 Spotify 曲库用的英文名。
 // 接口（2026-12-23 真机抓包确认）：
 //   GET *-spclient.spotify.com/searchview/v3/autocomplete?query=穆索尔斯基&locale=zh-Hans&...
