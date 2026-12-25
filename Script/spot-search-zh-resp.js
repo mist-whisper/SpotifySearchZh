@@ -1,4 +1,4 @@
-const BUILD_RESP = "017"; 
+const BUILD_RESP = "018"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/test/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -96,7 +96,7 @@ function loadRevCache() {
 const unknownNames = new Set();
 const unknownWorks = new Set();
 let CTX_COMPOSER = null;
-const COMPOSER_SURNAMES = (GRAMMAR.COMPOSER_SURNAMES || {});
+const COMPOSER_SURNAMES = (Array.isArray(GRAMMAR.COMPOSER_SURNAMES) ? GRAMMAR.COMPOSER_SURNAMES : []);
 function detectContext(rawText) {
   const counts = COMPOSER_SURNAMES.map(([en, zh]) => [en, zh, rawText.split(en).length - 1]).filter(c => c[2] >= 3).sort((a,b)=>b[2]-a[2]);
   CTX_COMPOSER = counts.length && (counts.length === 1 || counts[0][2] >= counts[1][2] * 3) ? counts[0] : null;
