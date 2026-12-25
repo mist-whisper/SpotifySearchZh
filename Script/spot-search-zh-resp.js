@@ -1,4 +1,4 @@
-const BUILD_RESP = "007"; 
+const BUILD_RESP = "008"; 
 // 远程词典加载器：异步预热，缓存优先，失败回退内置
 const DICT_URL = "https://raw.githubusercontent.com/mist-whisper/SpotifySearchZh/main/dict.generated.json";
 const DICT_CACHE_KEY = "spot-search-zh-dict-cache-v1";
@@ -1028,6 +1028,7 @@ function localizeText(text) {
   let userDict = {};
   try { userDict = JSON.parse($persistentStore.read("spot-search-zh-user-dict") || "{}"); } catch (e) {}
   if (userDict[text]) return userDict[text];
+  if (remoteDict && remoteDict.reverse && remoteDict.reverse[text]) return remoteDict.reverse[text];
   const cachedWork = loadRevCache()[text];
   if (cachedWork) return cachedWork;
   // 长英文散文（艺人简介）整段豁免，只做繁转简，避免个别词被替换
